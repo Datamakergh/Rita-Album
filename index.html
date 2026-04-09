@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rita Kwadjoti — Photo Album</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: linear-gradient(135deg, #FFE5E5 0%, #E5F4FF 25%, #F0E5FF 50%, #FFF5E5 75%, #E5FFE5 100%);
+  --text: #2D3748;
+  --muted: #718096;
+  --gold: #FF6B6B;
+  --surface: rgba(255,255,255,0.95);
+  --panel: #FFFFFF;
+  --surface-soft: rgba(255,255,255,0.8);
+  --border: rgba(255,255,255,0.2);
+  --shadow: 0 18px 60px rgba(255,99,71,0.15);
+  --shadow-soft: 0 10px 24px rgba(255,99,71,0.1);
+  --header-bg: rgba(255,255,255,0.92);
+  --danger: #FF4757;
+  --accent1: #4ECDC4;
+  --accent2: #45B7D1;
+  --accent3: #96CEB4;
+  --accent4: #FFEAA7;
+  --accent5: #DDA0DD;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 1180px;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+body.loaded .app {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+header {
+  padding: 1.75rem 2rem 1.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 35px rgba(28,26,23,0.06);
+  z-index: 50;
+}
+
+.logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 34px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+}
+
+.logo span { font-style: italic; color: var(--accent1); }
+
+.site-tagline {
+  margin-top: 0.7rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+nav { display: flex; gap: 10px; align-items: center; }
+
+nav button {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(28,26,23,0.1);
+  background: rgba(255,255,255,0.88);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: inset 0 0 0 1px rgba(28,26,23,0.03);
+}
+
+nav button:hover { color: var(--ink); background: #fff; box-shadow: 0 10px 26px rgba(28,26,23,0.06); }
+nav button.active {
+  color: var(--ink);
+  background: #fff;
+  border-color: rgba(201,169,110,0.45);
+  box-shadow: 0 14px 34px rgba(28,26,23,0.08);
+}
+
+.toggle-mode-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(28,26,23,0.08);
+  background: rgba(255,255,255,0.88);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: inset 0 0 0 1px rgba(28,26,23,0.03);
+}
+
+.toggle-mode-btn:hover { color: var(--ink); background: #fff; }
+
+nav button:active,
+.toggle-mode-btn:active,
+.upload-btn:active {
+  transform: translateY(1px);
+}
+
+.upload-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--accent2);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
+  box-shadow: 0 18px 40px rgba(69,183,209,0.3);
+}
+
+.upload-btn:hover { transform: translateY(-1px); box-shadow: 0 20px 40px rgba(69,183,209,0.3); }
+.upload-btn:active { transform: translateY(1px); box-shadow: 0 12px 30px rgba(69,183,209,0.28); }
+
+main { flex: 1; padding: 3rem 2rem 3.5rem; }
+
+.view { display: none; }
+.view.active { display: block; }
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 300;
+  margin-bottom: 2rem;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.biography-section {
+  margin-bottom: 3rem;
+  padding: 2rem;
+  background: linear-gradient(135deg, var(--surface) 0%, var(--accent4) 100%);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(255,234,167,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.biography-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+}
+
+.biography-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(28,26,23,0.1);
+  margin-bottom: 1rem;
+}
+
+.toggle-icon {
+  font-size: 18px;
+  color: var(--gold);
+  transition: transform 0.3s ease, color 0.3s ease;
+  font-weight: bold;
+}
+
+.biography-header:hover .toggle-icon {
+  color: #b8924a;
+  transform: scale(1.1);
+}
+
+.biography-content {
+  display: none;
+  margin-top: 1rem;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.biography-content.open {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.biography-content p {
+  margin-bottom: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.biography-content a {
+  color: var(--gold);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.biography-content a:hover {
+  text-decoration: underline;
+}
+
+.photo-grid {
+  column-width: 260px;
+  column-gap: 24px;
+  width: auto;
+}
+
+.hidden { display: none !important; }
+
+.photo-grid.booklet-view {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.photo-grid.booklet-view .photo-card {
+  display: grid;
+  grid-template-columns: 1.2fr 1.8fr;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  min-height: 280px;
+}
+
+.photo-grid.booklet-view .photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-grid.grid-view .photo-card {
+  height: 320px;
+  background: #f9f4eb;
+}
+
+.photo-grid.grid-view .photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.photo-grid.booklet-view .overlay {
+  padding: 20px;
+  align-items: flex-end;
+}
+
+.photo-grid.booklet-view .overlay-inner {
+  justify-content: flex-end;
+}
+
+.photo-grid.booklet-view .photo-title {
+  font-size: 15px;
+}
+
+.photo-card {
+  display: inline-block;
+  width: 100%;
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent5) 0%, var(--accent3) 100%);
+  box-shadow: 0 22px 40px rgba(221,160,221,0.15);
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+  margin: 0 0 24px;
+  -webkit-column-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.photo-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 30px 60px rgba(28,26,23,0.14);
+}
+
+.photo-book {
+  position: relative;
+}
+
+.flipbook-stage {
+  margin-top: 18px;
+}
+
+.flipbook-shell {
+  position: relative;
+  perspective: 1800px;
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+}
+
+.book-surface {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 28px;
+  background: linear-gradient(135deg, #ffd3e5 0%, #f7f0ff 40%, #e2f8ff 100%);
+  border-radius: 38px;
+  box-shadow: 0 40px 90px rgba(0,0,0,0.18);
+  border: 1px solid rgba(255,255,255,0.8);
+}
+
+.book-surface::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 16px;
+  width: 24px; height: calc(100% - 32px);
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.5));
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+  z-index: 2;
+}
+
+.book-spine {
+  position: absolute;
+  left: 50%; top: 16px;
+  width: 18px; height: calc(100% - 32px);
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #ffd3e5 0%, #ffb3d9 50%, #f7d6ff 100%);
+  box-shadow: inset 0 0 12px rgba(0,0,0,0.12);
+  border-radius: 999px;
+  z-index: 3;
+}
+
+.page-shadow {
+  position: absolute;
+  top: 18px; left: 32px;
+  width: calc(100% - 64px);
+  height: calc(100% - 36px);
+  border-radius: 34px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14), 0 20px 60px rgba(0,0,0,0.18);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page {
+  position: relative;
+  width: 100%;
+  min-height: 380px;
+  overflow: hidden;
+  border-radius: 30px;
+  background: #fdfaf8;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.04), 0 18px 40px rgba(0,0,0,0.12);
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.8);
+}
+
+.page::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border-radius: 24px;
+  background: rgba(255,255,255,0.92);
+  pointer-events: none;
+}
+
+.page.right {
+  perspective: 1800px;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.page-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.page-inner img,
+.page-inner .page-empty {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 24px;
+}
+
+.page-empty {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(255,255,255,0.95);
+}
+
+.page-flip {
+  position: absolute;
+  top: 0; right: 0;
+  width: 100%; height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  z-index: 10;
+  background: rgba(255,255,255,0.12);
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+}
+
+.page.right.flipping {
+  animation: pageFlipRight 0.75s ease forwards;
+}
+
+.page-inner {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.page-inner img,
+.page-inner .page-empty {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 24px;
+}
+
+.page-empty {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(255,255,255,0.95);
+}
+
+.page-flip {
+  position: absolute;
+  top: 0; right: 0;
+  width: 100%; height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  z-index: 10;
+  background: rgba(255,255,255,0.12);
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+}
+
+.page-flip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.28) 45%, rgba(0,0,0,0.1) 100%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  border-radius: inherit;
+}
+
+.page-flip.flipping::before {
+  opacity: 1;
+}
+
+.page-flip.flipping {
+  animation: pageFlip 0.75s ease forwards;
+}
+
+.book-controls {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.flipbook-button {
+  border-radius: 999px;
+  border: 1px solid rgba(28,26,23,0.12);
+  background: #fff;
+  color: var(--ink);
+  padding: 12px 18px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.flipbook-button:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(28,26,23,0.1); }
+
+.flipbook-footer {
+  margin-top: 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@keyframes pageFlip {
+  0% { transform: rotateY(0deg); }
+  25% { transform: rotateY(-15deg); }
+  50% { transform: rotateY(-90deg); }
+  75% { transform: rotateY(-165deg); }
+  100% { transform: rotateY(-180deg); }
+}
+
+@media (max-width: 850px) {
+  .book-surface {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+
+  .page {
+    min-height: 260px;
+  }
+}
+
+@media (max-width: 600px) {
+  .book-controls { flex-direction: column; }
+}
+
+.book-surface {
+  transform: rotateX(5deg) rotateY(-1.5deg);
+  transform-style: preserve-3d;
+}
+
+.book-surface::after {
+  content: '';
+  position: absolute;
+  bottom: -24px;
+  left: 10%;
+  width: 80%;
+  height: 24px;
+  background: rgba(28,26,23,0.08);
+  border-radius: 999px;
+  filter: blur(18px);
+  z-index: -1;
+}
+
+@keyframes pageFlipRight {
+  0% { transform: rotateY(0deg); }
+  50% { transform: rotateY(-90deg); }
+  100% { transform: rotateY(-180deg); }
+}
+
+.photo-card img,
+.photo-card video {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  filter: blur(14px);
+  opacity: 0;
+  transition: filter 0.45s ease, opacity 0.45s ease, transform 0.45s ease;
+}
+
+.photo-card img.loaded,
+.photo-card video.loaded {
+  filter: blur(0);
+  opacity: 1;
+}
+
+.photo-card:hover img,
+.photo-card:hover video {
+  transform: scale(1.03);
+}
+
+.photo-card:active img,
+.photo-card:active video {
+  transform: scale(1.01);
+}
+
+.photo-card .overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(28,26,23,0.68) 100%);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  display: flex; align-items: flex-end;
+  padding: 18px;
+}
+
+.photo-card:hover .overlay { opacity: 1; }
+
+.photo-card .overlay-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.photo-card .overlay-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink);
+  background: rgba(255,255,255,0.94);
+  box-shadow: 0 10px 24px rgba(28,26,23,0.12);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action-btn:hover { transform: translateY(-1px); background: #fff; }
+
+.action-btn.active {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.photo-card .photo-title {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: 1;
+}
+
+.photo-card .delete-btn {
+  background: rgba(255,255,255,0.92);
+  border: none; border-radius: 50%;
+  width: 28px; height: 28px;
+  color: var(--ink); font-size: 14px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.95;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.photo-card .delete-btn:hover { background: rgba(255,255,255,1); transform: scale(1.05); }
+
+.empty-state {
+  text-align: center;
+  padding: 5rem 2rem;
+  color: var(--muted);
+  background: linear-gradient(135deg, var(--surface) 0%, var(--accent4) 100%);
+  border-radius: 26px;
+  box-shadow: 0 18px 40px rgba(255,234,167,0.1);
+}
+
+.empty-state .icon { font-size: 50px; margin-bottom: 1rem; opacity: 0.36; }
+.empty-state p { font-size: 15px; margin-bottom: 0.5rem; }
+.empty-state small { font-size: 13px; }
+
+.albums-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.album-card {
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 0.5px solid rgba(28,26,23,0.1);
+  background: var(--surface);
+  transition: transform 0.2s;
+}
+
+.album-card:hover { transform: translateY(-2px); }
+
+.album-thumb {
+  height: 130px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  background: var(--surface);
+}
+
+.album-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.album-thumb .empty-thumb {
+  background: var(--gold-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; opacity: 0.5;
+}
+
+.album-info { padding: 10px 12px; }
+.album-name { font-weight: 500; font-size: 14px; margin-bottom: 2px; }
+.album-count { font-size: 12px; color: var(--muted); }
+
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(28,26,23,0.7);
+  z-index: 100;
+  align-items: center; justify-content: center;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--panel);
+  border-radius: 12px;
+  width: 100%; max-width: 500px;
+  padding: 2rem;
+  position: relative;
+  margin: auto;
+}
+
+.modal h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 300;
+  margin-bottom: 1.5rem;
+}
+
+.close-btn {
+  position: absolute; top: 1rem; right: 1rem;
+  background: none; border: none;
+  font-size: 20px; cursor: pointer;
+  color: var(--muted); width: 32px; height: 32px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+
+.close-btn:hover { background: var(--surface); }
+
+.field { margin-bottom: 1rem; }
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+input[type=text], select, textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0.5px solid rgba(28,26,23,0.2);
+  border-radius: 8px;
+  background: #fff;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  transition: border-color 0.2s;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+textarea { resize: vertical; min-height: 80px; }
+
+.drop-zone {
+  border: 1.5px dashed rgba(201,169,110,0.5);
+  border-radius: 10px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 1rem;
+  background: rgba(201,169,110,0.04);
+}
+
+.drop-zone:hover, .drop-zone.dragover {
+  border-color: var(--gold);
+  background: rgba(201,169,110,0.08);
+}
+
+.drop-zone .dz-icon { font-size: 32px; margin-bottom: 8px; opacity: 0.5; }
+.drop-zone p { font-size: 13px; color: var(--muted); }
+.drop-zone strong { color: var(--gold); }
+
+#filePreview {
+  width: 100%; max-height: 140px;
+  object-fit: contain;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  display: none;
+}
+
+.btn-row { display: flex; gap: 10px; justify-content: flex-end; }
+
+.btn-secondary {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 400;
+  padding: 10px 20px; border-radius: 8px;
+  border: 0.5px solid rgba(28,26,23,0.2);
+  background: none; color: var(--ink);
+  cursor: pointer; transition: background 0.2s;
+}
+
+.btn-secondary:hover { background: var(--surface); }
+
+.btn-primary {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500;
+  padding: 10px 20px; border-radius: 8px;
+  border: none; background: var(--gold);
+  color: #fff; cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover { background: #b8924a; }
+
+.lightbox-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(14,13,11,0.96);
+  z-index: 200;
+  flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 2rem;
+}
+
+.lightbox-overlay.open { display: flex; }
+
+.lightbox-media,
+.lightbox-media video,
+.lightbox-media img {
+  max-width: 90vw;
+  max-height: 72vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  transform: scale(0.92);
+  opacity: 0;
+  transition: transform 0.35s ease, opacity 0.25s ease;
+}
+
+.lightbox-overlay.open .lightbox-media > * {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.lightbox-info {
+  margin-top: 1.5rem;
+  text-align: center;
+  color: rgba(255,255,255,0.9);
+}
+
+.lightbox-info h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 300;
+  margin-bottom: 4px;
+}
+
+.lightbox-info p { font-size: 13px; color: rgba(255,255,255,0.5); }
+
+.lightbox-close {
+  position: fixed; top: 1.5rem; right: 1.5rem;
+  background: rgba(255,255,255,0.1);
+  border: none; border-radius: 50%;
+  width: 42px; height: 42px;
+  color: #fff; font-size: 18px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+
+.lightbox-close:hover { background: rgba(255,255,255,0.2); }
+
+.lightbox-nav { display: flex; gap: 12px; margin-top: 1rem; }
+
+.lightbox-nav button {
+  background: rgba(255,255,255,0.1); border: none;
+  border-radius: 50%; width: 42px; height: 42px;
+  color: #fff; font-size: 20px; cursor: pointer;
+  transition: background 0.2s; display: flex; align-items: center; justify-content: center;
+}
+
+.lightbox-nav button:hover { background: rgba(255,255,255,0.2); }
+
+.album-view-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 1.5rem;
+}
+
+.back-btn {
+  background: none; border: 0.5px solid rgba(28,26,23,0.2);
+  border-radius: 8px; padding: 6px 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 13px;
+  color: var(--muted); cursor: pointer;
+  transition: all 0.2s;
+}
+
+.back-btn:hover { color: var(--ink); background: var(--surface); }
+
+.album-view-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 300;
+}
+
+.search-bar {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 1.8rem;
+}
+
+.search-field {
+  position: relative;
+  flex: 1;
+}
+
+.search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.search-bar input {
+  width: 100%;
+  padding: 14px 18px 14px 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(28,26,23,0.12);
+  background: #fff;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  box-shadow: 0 12px 30px rgba(28,26,23,0.04);
+}
+
+.search-bar input:focus { border-color: var(--gold); background: #fff; box-shadow: 0 16px 40px rgba(28,26,23,0.06); }
+
+.view-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-toggle button {
+  background: rgba(255,255,255,0.88);
+  border: 1px solid rgba(28,26,23,0.12);
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 14px;
+  transition: all 0.25s ease;
+}
+
+.view-toggle button.active,
+.view-toggle button:hover {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 10px 26px rgba(28,26,23,0.06);
+}
+
+.photo-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+body.dark-mode {
+  --bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 25%, #0f3460 50%, #1a1a2e 75%, #16213e 100%);
+  --text: #F7F9FC;
+  --muted: #CBD5E0;
+  --gold: #FF6B6B;
+  --surface: rgba(26,32,44,0.95);
+  --panel: #2D3748;
+  --surface-soft: rgba(26,32,44,0.8);
+  --border: rgba(255,255,255,0.1);
+  --shadow: 0 24px 64px rgba(0,0,0,0.4);
+  --shadow-soft: 0 12px 34px rgba(0,0,0,0.3);
+  --header-bg: rgba(26,32,44,0.92);
+  --accent1: #4ECDC4;
+  --accent2: #45B7D1;
+  --accent3: #96CEB4;
+  --accent4: #FFEAA7;
+  --accent5: #DDA0DD;
+}
+
+body.dark-mode header {
+  box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+}
+
+body.dark-mode .photo-card {
+  background: linear-gradient(135deg, rgba(150,206,180,0.2) 0%, rgba(221,160,221,0.2) 100%);
+}
+
+body.dark-mode .modal {
+  background: var(--panel);
+}
+
+body.dark-mode .btn-secondary {
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.08);
+  color: var(--text);
+}
+
+body.dark-mode .btn-primary {
+  background: var(--gold);
+}
+
+body.dark-mode .drop-zone {
+  background: rgba(255,255,255,0.03);
+  border-color: rgba(255,255,255,0.12);
+}
+
+body.dark-mode .search-bar input {
+  background: #1c1f29;
+  border-color: rgba(255,255,255,0.12);
+  color: var(--text);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+}
+
+body.dark-mode .search-bar input:focus {
+  box-shadow: 0 16px 40px rgba(0,0,0,0.24);
+}
+
+body.dark-mode .biography-section {
+  background: linear-gradient(135deg, var(--panel) 0%, rgba(255,234,167,0.1) 100%);
+  border: 1px solid rgba(255,234,167,0.2);
+}
+
+body.dark-mode nav button,
+body.dark-mode .toggle-mode-btn {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.12);
+  color: var(--muted);
+}
+
+body.dark-mode nav button.active {
+  background: rgba(255,255,255,0.12);
+}
+
+body.dark-mode .view-toggle button {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.12);
+  color: var(--muted);
+}
+
+body.dark-mode .flipbook-button {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.12);
+  color: var(--text);
+}
+
+body.dark-mode .flipbook-button:hover {
+  background: rgba(255,255,255,0.12);
+}
+
+@media (max-width: 600px) {
+  header { padding: 1rem; }
+  main { padding: 1rem; }
+  .photo-grid { column-width: 180px; column-gap: 16px; }
+  .photo-grid.booklet-view {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .photo-grid.booklet-view .photo-card {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .logo { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div>
+      <div class="logo">Rita <span>Kwadjoti</span></div>
+      <div class="site-tagline">Personal Photo Album</div>
+    </div>
+    <nav>
+      <button class="active" onclick="showView('gallery')">All Media</button>
+      <button onclick="showView('albums')">Albums</button>
+      <button onclick="showView('videos')">Videos</button>
+      <button class="toggle-mode-btn" onclick="toggleDarkMode()" title="Toggle dark mode">🌙 Dark</button>
+    </nav>
+    <button class="upload-btn" onclick="openUpload()">+ Add Media</button>
+  </header>
+
+  <main>
+    <div id="view-gallery" class="view active">
+      <div class="biography-section">
+        <div class="biography-header" onclick="toggleBiography()">
+          <h2 class="section-title">About Rita Kwadjoti</h2>
+          <span class="toggle-icon">▼</span>
+        </div>
+        <div class="biography-content" id="biographyContent">
+          <p>Rita Kwadjoti is a dedicated data professional based in Oyarifa, Accra, Ghana. With over 4 years of experience in data AI and ML projects, she specializes in data annotation, labelling, and IT support.</p>
+          <p>Her career journey at Datamaker Ghana began with office support roles, where she developed a strong eye for detail and precision. She progressed to data labelling, ensuring accuracy and quality in AI and machine-learning development projects. Currently serving as IT Support Specialist, she brings reliability and consistency to her work.</p>
+          <p>Rita thrives on precision-focused tasks and takes pride in delivering clean, accurate outputs on time. She is fluent in Twi and Ewe, with basic English proficiency, and excels in using Microsoft Office tools for organization and communication.</p>
+          <p>She is open to new opportunities in data annotation, AI support, or IT roles. Contact her at <a href="tel:0256270528">0256 270 528</a> or <a href="mailto:[email protected]">[email protected]</a>.</p>
+        </div>
+      </div>
+      <div class="search-bar">
+        <div class="search-field">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Search media..." oninput="renderGallery()">
+        </div>
+        <div class="view-toggle">
+          <button class="active" data-view="grid" onclick="setGalleryViewMode('grid')">Grid</button>
+          <button data-view="booklet" onclick="setGalleryViewMode('booklet')">Booklet</button>
+          <button data-view="flipbook" onclick="setGalleryViewMode('flipbook')">Flipbook</button>
+        </div>
+        <span class="photo-count" id="photoCount"></span>
+      </div>
+      <div class="photo-grid" id="galleryGrid"></div>
+      <div class="flipbook-stage hidden" id="flipbookStage">
+        <div class="flipbook-shell">
+          <div class="book-surface">
+            <div class="page left" onclick="prevFlipPage()">
+              <div class="page-inner" id="leftPage"></div>
+            </div>
+            <div class="page right" onclick="nextFlipPage()">
+              <div class="page-inner" id="rightPage"></div>
+              <div class="page-flip" id="pageFlip"></div>
+            </div>
+            <div class="book-spine"></div>
+            <div class="page-shadow"></div>
+          </div>
+          <div class="book-controls">
+            <button class="flipbook-button" onclick="prevFlipPage()">← Prev</button>
+            <button class="flipbook-button" id="autoplayToggle" onclick="toggleFlipAutoplay()">▶ Play</button>
+            <button class="flipbook-button" onclick="nextFlipPage()">Next →</button>
+          </div>
+          <div class="flipbook-footer">
+            <span id="flipbookPageCount">Page 1 / 1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-videos" class="view">
+      <div class="search-bar">
+        <div class="search-field">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchVideoInput" placeholder="Search videos..." oninput="renderVideos()">
+        </div>
+        <span class="photo-count" id="videoCount"></span>
+      </div>
+      <div class="photo-grid" id="videoGrid"></div>
+    </div>
+
+    <div id="view-albums" class="view">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+        <div class="section-title" style="margin:0">Your Albums</div>
+        <button class="btn-secondary" style="font-size:13px;" onclick="openNewAlbum()">+ New Album</button>
+      </div>
+      <div class="albums-grid" id="albumsGrid"></div>
+    </div>
+
+    <div id="view-album-detail" class="view">
+      <div class="album-view-header">
+        <button class="back-btn" onclick="showView('albums')">← Albums</button>
+        <div class="album-view-title" id="albumDetailTitle"></div>
+      </div>
+      <div class="photo-grid" id="albumDetailGrid"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeUpload()">✕</button>
+    <h2>Add Media</h2>
+    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+      <div class="dz-icon">🖼</div>
+      <p>Drop your photos or videos here or <strong>click to browse</strong></p>
+    </div>
+    <input type="file" id="fileInput" accept="image/*,video/*" multiple style="display:none" onchange="handleFiles(this.files)">
+    <div id="filePreview" class="file-preview" style="display:none"></div>
+    <div id="fileCount" style="margin-bottom:1rem;color:var(--muted);font-size:13px;display:none"></div>
+    <div class="field">
+      <label>Title</label>
+      <input type="text" id="photoTitle" placeholder="e.g. Sunday afternoon">
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="photoDesc" placeholder="Add a note or memory..."></textarea>
+    </div>
+    <div class="field">
+      <label>Album</label>
+      <select id="photoAlbum">
+        <option value="">No album</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="closeUpload()">Cancel</button>
+      <button class="btn-primary" onclick="savePhoto()">Save Photo</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Album Modal -->
+<div class="modal-overlay" id="newAlbumModal">
+  <div class="modal">
+    <button class="close-btn" onclick="document.getElementById('newAlbumModal').classList.remove('open')">✕</button>
+    <h2>New Album</h2>
+    <div class="field">
+      <label>Album Name</label>
+      <input type="text" id="newAlbumName" placeholder="e.g. Family, Travel, 2024...">
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="document.getElementById('newAlbumModal').classList.remove('open')">Cancel</button>
+      <button class="btn-primary" onclick="createAlbum()">Create Album</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox-overlay" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <div class="lightbox-media" id="lightboxMedia"></div>
+  <div class="lightbox-info">
+    <h3 id="lightboxTitle"></h3>
+    <p id="lightboxDesc"></p>
+  </div>
+  <div class="lightbox-nav">
+    <button onclick="lightboxNav(-1)">←</button>
+    <button onclick="lightboxNav(1)">→</button>
+  </div>
+</div>
+
+<script>
+let photos = [];
+let albums = [];
+let currentAlbum = null;
+let lightboxIndex = 0;
+let lightboxPhotos = [];
+let pendingFiles = [];
+let galleryViewMode = 'grid';
+
+function loadData() {
+  try { photos = JSON.parse(localStorage.getItem('rita_photos') || '[]'); } catch(e) { photos = []; }
+  try { albums = JSON.parse(localStorage.getItem('rita_albums') || '[]'); } catch(e) { albums = []; }
+  populateAlbumSelect();
+  initTheme();
+  initViewMode();
+  renderGallery();
+  renderAlbums();
+  attachFlipbookSwipe();
+}
+
+function initViewMode() {
+  galleryViewMode = localStorage.getItem('rita_gallery_view') || 'grid';
+  setGalleryViewMode(galleryViewMode);
+}
+
+let flipbookList = [];
+let flipbookPageIndex = 0;
+let flipbookAutoplay = false;
+let flipbookTimer = null;
+let isFlipAnimating = false;
+const flipSoundEnabled = true;
+let audioCtx = null;
+
+function setGalleryViewMode(mode) {
+  galleryViewMode = mode;
+  localStorage.setItem('rita_gallery_view', mode);
+  document.querySelectorAll('.view-toggle button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === mode);
+  });
+
+  const galleryGrid = document.getElementById('galleryGrid');
+  const flipbookStage = document.getElementById('flipbookStage');
+  const albumGrid = document.getElementById('albumDetailGrid');
+  [galleryGrid, albumGrid].forEach(grid => {
+    if (!grid) return;
+    grid.classList.toggle('booklet-view', mode === 'booklet');
+    grid.classList.toggle('grid-view', mode === 'grid');
+  });
+
+  if (galleryGrid) galleryGrid.classList.toggle('hidden', mode === 'flipbook');
+  if (flipbookStage) flipbookStage.classList.toggle('hidden', mode !== 'flipbook');
+  if (mode === 'flipbook') {
+    flipbookPageIndex = 0;
+  } else {
+    flipbookAutoplay = false;
+    clearInterval(flipbookTimer);
+    const autoplayButton = document.getElementById('autoplayToggle');
+    if (autoplayButton) autoplayButton.textContent = '▶ Play';
+  }
+  renderGallery();
+}
+
+function renderFlipbook(list) {
+  flipbookList = list;
+  const bookStage = document.getElementById('flipbookStage');
+  const pageCount = document.getElementById('flipbookPageCount');
+  const left = document.getElementById('leftPage');
+  const right = document.getElementById('rightPage');
+  const totalPages = Math.max(1, Math.ceil(list.length / 2));
+  if (flipbookPageIndex >= totalPages) flipbookPageIndex = totalPages - 1;
+  if (flipbookPageIndex < 0) flipbookPageIndex = 0;
+
+  const leftPhoto = list[flipbookPageIndex * 2] || null;
+  const rightPhoto = list[flipbookPageIndex * 2 + 1] || null;
+
+  const renderPage = (photo) => photo
+    ? photo.type === 'video'
+      ? `<video src="${photo.data}" controls muted playsinline style="width:100%;height:100%;object-fit:cover"></video>`
+      : `<img src="${photo.data}" alt="${(photo.title||'').replace(/"/g,'&quot;')}" loading="lazy">`
+    : `<div class="page-empty">Empty page</div>`;
+
+  if (left) left.innerHTML = renderPage(leftPhoto);
+  if (right) right.innerHTML = renderPage(rightPhoto);
+  if (pageCount) pageCount.textContent = `Page ${flipbookPageIndex + 1} / ${totalPages}`;
+
+}
+
+function flipToPage(direction) {
+  if (isFlipAnimating || !flipbookList.length) return;
+  const totalPages = Math.ceil(flipbookList.length / 2);
+  const nextIndex = flipbookPageIndex + direction;
+  if (nextIndex < 0 || nextIndex >= totalPages) return;
+  isFlipAnimating = true;
+  playFlipSound();
+  const pageFlip = document.getElementById('pageFlip');
+  if (!pageFlip) return;
+
+  pageFlip.classList.add('flipping');
+  const rightPage = document.querySelector('.page.right');
+  rightPage?.classList.add('flipping');
+  setTimeout(() => {
+    pageFlip.classList.remove('flipping');
+    rightPage?.classList.remove('flipping');
+    flipbookPageIndex = nextIndex;
+    renderFlipbook(flipbookList);
+    isFlipAnimating = false;
+  }, 720);
+}
+
+function prevFlipPage() {
+  flipToPage(-1);
+}
+
+function nextFlipPage() {
+  flipToPage(1);
+}
+
+function toggleFlipAutoplay() {
+  flipbookAutoplay = !flipbookAutoplay;
+  const button = document.getElementById('autoplayToggle');
+  if (button) button.textContent = flipbookAutoplay ? '❚❚ Pause' : '▶ Play';
+  if (flipbookAutoplay) {
+    flipbookTimer = setInterval(() => {
+      const totalPages = Math.ceil(flipbookList.length / 2);
+      if (flipbookPageIndex >= totalPages - 1) {
+        flipbookPageIndex = -1;
+      }
+      nextFlipPage();
+    }, 4200);
+  } else {
+    clearInterval(flipbookTimer);
+  }
+}
+
+function attachFlipbookSwipe() {
+  const stage = document.getElementById('flipbookStage');
+  if (!stage) return;
+  let startX = 0;
+  stage.addEventListener('touchstart', e => { startX = e.touches[0].clientX; });
+  stage.addEventListener('touchend', e => {
+    const diff = e.changedTouches[0].clientX - startX;
+    if (Math.abs(diff) > 50) {
+      if (diff < 0) nextFlipPage(); else prevFlipPage();
+    }
+  });
+}
+
+function playFlipSound() {
+  if (!flipSoundEnabled) return;
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  const duration = 0.3;
+  const bufferSize = audioCtx.sampleRate * duration;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  
+  // Generate white noise for paper rustle
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize); // Fade out
+  }
+  
+  const source = audioCtx.createBufferSource();
+  source.buffer = buffer;
+  
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(2000, audioCtx.currentTime);
+  filter.Q.setValueAtTime(1, audioCtx.currentTime);
+  
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  
+  source.start(audioCtx.currentTime);
+}
+
+function save() {
+  try {
+    localStorage.setItem('rita_photos', JSON.stringify(photos));
+    localStorage.setItem('rita_albums', JSON.stringify(albums));
+  } catch(e) {
+    alert('Storage is full. Try removing some photos to free up space.');
+  }
+}
+
+function initTheme() {
+  const savedTheme = localStorage.getItem('rita_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  setTheme(savedTheme);
+}
+
+function setTheme(theme) {
+  const isDark = theme === 'dark';
+  document.body.classList.toggle('dark-mode', isDark);
+  localStorage.setItem('rita_theme', theme);
+  const btn = document.querySelector('.toggle-mode-btn');
+  if (btn) btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+}
+
+function toggleDarkMode() {
+  setTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
+}
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  const nav = { gallery: 0, albums: 1, videos: 2 };
+  if (nav[name] !== undefined) document.querySelectorAll('nav button')[nav[name]].classList.add('active');
+  if (name === 'gallery') renderGallery();
+  if (name === 'albums') renderAlbums();
+  if (name === 'videos') renderVideos();
+}
+
+function showAlbumDetail(albumName) {
+  currentAlbum = albumName;
+  document.getElementById('albumDetailTitle').textContent = albumName;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-album-detail').classList.add('active');
+  const filtered = photos.filter(p => p.album === albumName);
+  lightboxPhotos = filtered;
+  renderPhotoGrid(document.getElementById('albumDetailGrid'), filtered);
+}
+
+function renderGallery() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = query
+    ? photos.filter(p => (p.title||'').toLowerCase().includes(query) || (p.desc||'').toLowerCase().includes(query))
+    : photos;
+  document.getElementById('photoCount').textContent = filtered.length + ' item' + (filtered.length !== 1 ? 's' : '');
+  lightboxPhotos = filtered;
+  const galleryGrid = document.getElementById('galleryGrid');
+  const flipbookStage = document.getElementById('flipbookStage');
+  if (galleryViewMode === 'flipbook') {
+    if (galleryGrid) galleryGrid.classList.add('hidden');
+    if (flipbookStage) flipbookStage.classList.remove('hidden');
+    renderFlipbook(filtered);
+    return;
+  }
+  if (galleryGrid) galleryGrid.classList.remove('hidden');
+  if (flipbookStage) flipbookStage.classList.add('hidden');
+  if (!filtered.length) {
+    const message = photos.length ? 'No media match your search.' : 'No media yet.';
+    const detail = photos.length ? 'Try another keyword or clear the search.' : 'Click "+ Add Media" to get started.';
+    galleryGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">🔎</div><p>${message}</p><small>${detail}</small></div>`;
+    return;
+  }
+  renderPhotoGrid(galleryGrid, filtered);
+}
+
+function renderPhotoGrid(container, list) {
+  if (!list.length) {
+    container.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="icon">📷</div><p>No media yet</p><small>Click "+ Add Media" to get started</small></div>';
+    return;
+  }
+  container.innerHTML = list.map((p, i) => `
+    <div class="photo-card" onclick="openLightbox(${i}, event)">
+      ${p.type === 'video'
+        ? `<video src="${p.data}" muted playsinline preload="metadata" onloadeddata="this.classList.add('loaded')"></video>`
+        : `<img src="${p.data}" alt="${(p.title||'').replace(/"/g,'&quot;')}" loading="lazy" onload="this.classList.add('loaded')">`}
+      <div class="overlay">
+        <div class="overlay-inner">
+          <span class="photo-title">${p.title || 'Untitled'}</span>
+          <div class="overlay-actions">
+            <button class="action-btn view-btn" onclick="event.stopPropagation();openLightbox(${i}, event)" title="View">👁</button>
+            <button class="action-btn fav-btn${p.favorite ? ' active' : ''}" onclick="event.stopPropagation();toggleFavorite('${p.id}')" title="Favorite">❤</button>
+            <button class="action-btn delete-btn" onclick="event.stopPropagation();deletePhoto('${p.id}', event)" title="Delete">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAlbums() {
+  const grid = document.getElementById('albumsGrid');
+  if (!albums.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="icon">🗂</div><p>No albums yet</p><small>Click "+ New Album" to organise your photos</small></div>';
+    return;
+  }
+  grid.innerHTML = albums.map(a => {
+    const aPhotos = photos.filter(p => p.album === a.name).slice(0, 4);
+    const thumbs = Array.from({ length: 4 }, (_, i) => aPhotos[i]
+      ? aPhotos[i].type === 'video'
+        ? `<div class="empty-thumb">🎬</div>`
+        : `<img src="${aPhotos[i].data}" alt="">`
+      : `<div class="empty-thumb">📷</div>`
+    ).join('');
+    const count = photos.filter(p => p.album === a.name).length;
+    const safeName = a.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return `<div class="album-card" onclick="showAlbumDetail('${safeName}')">
+      <div class="album-thumb">${thumbs}</div>
+      <div class="album-info">
+        <div class="album-name">${a.name}</div>
+        <div class="album-count">${count} item${count !== 1 ? 's' : ''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function populateAlbumSelect() {
+  const sel = document.getElementById('photoAlbum');
+  sel.innerHTML = '<option value="">No album</option>' + albums.map(a =>
+    `<option value="${a.name.replace(/"/g,'&quot;')}">${a.name}</option>`
+  ).join('');
+}
+
+function renderVideos() {
+  const query = document.getElementById('searchVideoInput').value.toLowerCase();
+  const filtered = query
+    ? photos.filter(p => p.type === 'video' && ((p.title||'').toLowerCase().includes(query) || (p.desc||'').toLowerCase().includes(query)))
+    : photos.filter(p => p.type === 'video');
+  document.getElementById('videoCount').textContent = filtered.length + ' video' + (filtered.length !== 1 ? 's' : '');
+  lightboxPhotos = filtered;
+  const grid = document.getElementById('videoGrid');
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">🎬</div><p>No videos yet</p><small>Click "+ Add Media" to start adding your clips</small></div>`;
+    return;
+  }
+  renderPhotoGrid(grid, filtered);
+}
+
+function openUpload() {
+  document.getElementById('uploadModal').classList.add('open');
+  document.getElementById('photoTitle').value = '';
+  document.getElementById('photoDesc').value = '';
+  document.getElementById('photoAlbum').value = '';
+  const preview = document.getElementById('filePreview');
+  preview.innerHTML = '';
+  preview.style.display = 'none';
+  document.getElementById('fileCount').style.display = 'none';
+  document.getElementById('fileInput').value = '';
+  pendingFiles = [];
+  populateAlbumSelect();
+}
+
+function closeUpload() {
+  document.getElementById('uploadModal').classList.remove('open');
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+function handleFiles(files) {
+  const selected = Array.from(files).filter(f => f.type.startsWith('image/') || f.type.startsWith('video/'));
+  if (!selected.length) return;
+  pendingFiles = selected;
+
+  const firstFile = selected[0];
+  readFileAsDataUrl(firstFile).then(data => {
+    const prev = document.getElementById('filePreview');
+    const isVideo = firstFile.type.startsWith('video/');
+    prev.innerHTML = isVideo
+      ? `<video src="${data}" controls muted autoplay loop style="width:100%;border-radius:12px;" ></video>`
+      : `<img src="${data}" alt="Preview" style="width:100%;border-radius:12px;display:block;" />`;
+    prev.style.display = 'block';
+  });
+
+  const countEl = document.getElementById('fileCount');
+  countEl.textContent = selected.length === 1
+    ? firstFile.name
+    : `${selected.length} item${selected.length !== 1 ? 's' : ''} selected`;
+  countEl.style.display = 'block';
+
+  if (!document.getElementById('photoTitle').value && selected.length === 1) {
+    document.getElementById('photoTitle').value = firstFile.name
+      .replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ');
+  }
+}
+
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('dragover');
+  const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/') || f.type.startsWith('video/'));
+  if (!files.length) return;
+  const dt = new DataTransfer();
+  files.forEach(file => dt.items.add(file));
+  document.getElementById('fileInput').files = dt.files;
+  handleFiles(dt.files);
+});
+
+async function savePhoto() {
+  if (!pendingFiles.length) { alert('Please select a media file first.'); return; }
+  const titleInput = document.getElementById('photoTitle').value.trim();
+  const desc = document.getElementById('photoDesc').value.trim();
+  const album = document.getElementById('photoAlbum').value;
+  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const newPhotos = await Promise.all(pendingFiles.map(async (file, index) => {
+    const data = await readFileAsDataUrl(file);
+    return {
+      id: `${Date.now()}-${index}`,
+      data,
+      type: file.type.startsWith('video/') ? 'video' : 'image',
+      title: titleInput || file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' '),
+      desc,
+      album,
+      favorite: false,
+      date
+    };
+  }));
+
+  photos.unshift(...newPhotos.reverse());
+  save();
+  closeUpload();
+  renderGallery();
+  renderAlbums();
+}
+
+function deletePhoto(id, e) {
+  e.stopPropagation();
+  if (!confirm('Remove this photo?')) return;
+  photos = photos.filter(p => p.id !== id);
+  save();
+  renderGallery();
+  renderAlbums();
+  if (currentAlbum) showAlbumDetail(currentAlbum);
+}
+
+function toggleFavorite(id) {
+  const photo = photos.find(p => p.id === id);
+  if (!photo) return;
+  photo.favorite = !photo.favorite;
+  save();
+  renderGallery();
+  if (currentAlbum) showAlbumDetail(currentAlbum);
+}
+
+function openNewAlbum() {
+  document.getElementById('newAlbumName').value = '';
+  document.getElementById('newAlbumModal').classList.add('open');
+}
+
+function createAlbum() {
+  const name = document.getElementById('newAlbumName').value.trim();
+  if (!name) return;
+  if (albums.find(a => a.name === name)) { alert('An album with that name already exists.'); return; }
+  albums.push({ name, id: Date.now().toString() });
+  save();
+  document.getElementById('newAlbumModal').classList.remove('open');
+  renderAlbums();
+  populateAlbumSelect();
+}
+
+function openLightbox(index, e) {
+  if (e && e.target.classList.contains('delete-btn')) return;
+  lightboxIndex = index;
+  showLightboxPhoto();
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function showLightboxPhoto() {
+  const p = lightboxPhotos[lightboxIndex];
+  if (!p) return;
+  const media = document.getElementById('lightboxMedia');
+  media.innerHTML = p.type === 'video'
+    ? `<video src="${p.data}" controls autoplay style="max-width:90vw;max-height:72vh;object-fit:contain;border-radius:12px"></video>`
+    : `<img src="${p.data}" alt="${(p.title||'').replace(/"/g,'&quot;')}" style="max-width:90vw;max-height:72vh;object-fit:contain;border-radius:12px" />`;
+  const child = media.querySelector('img,video');
+  if (child) {
+    child.style.opacity = '0';
+    child.style.transform = 'scale(0.92)';
+    const onLoaded = () => {
+      child.style.transition = 'opacity 0.25s ease, transform 0.35s ease';
+      child.style.opacity = '1';
+      child.style.transform = 'scale(1)';
+    };
+    if (child.tagName === 'VIDEO') {
+      child.onloadeddata = onLoaded;
+    } else {
+      child.onload = onLoaded;
+    }
+  }
+  document.getElementById('lightboxTitle').textContent = p.title || 'Untitled';
+  const parts = [p.desc, p.date, p.album].filter(Boolean);
+  document.getElementById('lightboxDesc').textContent = parts.join(' · ');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+function lightboxNav(dir) {
+  if (!lightboxPhotos.length) return;
+  lightboxIndex = (lightboxIndex + dir + lightboxPhotos.length) % lightboxPhotos.length;
+  showLightboxPhoto();
+}
+
+document.getElementById('lightbox').addEventListener('click', e => {
+  if (e.target.id === 'lightbox') closeLightbox();
+});
+
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') lightboxNav(-1);
+  if (e.key === 'ArrowRight') lightboxNav(1);
+});
+
+function toggleBiography() {
+  const content = document.getElementById('biographyContent');
+  const icon = document.querySelector('.toggle-icon');
+  content.classList.toggle('open');
+  icon.textContent = content.classList.contains('open') ? '▲' : '▼';
+}
+
+loadData();
+requestAnimationFrame(() => document.body.classList.add('loaded'));
+</script>
+</body>
+</html>
